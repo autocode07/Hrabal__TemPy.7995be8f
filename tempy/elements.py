@@ -271,11 +271,9 @@ class Tag(DOMElement):
             'attrs': self.attrs.render(),
             'pretty': '\n' + ('\t' * self._depth) if pretty else '',
         }
-        tag_data['inner'] = self.render_childs(pretty) if not self._void and self.childs else ''
 
         # We declare the tag is stable and have an official render:
         self._render = self._template.format(**tag_data)
-        self._stable = True
         return self._render
 
 
