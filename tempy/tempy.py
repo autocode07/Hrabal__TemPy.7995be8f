@@ -110,9 +110,6 @@ class DOMElement(REPRFinder):
         } for t in (self, other)]
         return comp_dicts[0] == comp_dicts[1]
 
-    def __getitem__(self, i):
-        return self.childs[i]
-
     def __iter__(self):
         return iter(self.childs)
 
@@ -138,14 +135,6 @@ class DOMElement(REPRFinder):
     def __iadd__(self, other):
         """In-place addition adds the right operand as left's child"""
         return self(other)
-
-    def __sub__(self, other):
-        """Subtraction produces a copy of the left operator, with the right operator removed from left.childs."""
-        if other not in self:
-            raise ValueError('%s is not in %s' % (other, self))
-        ret = self.clone()
-        ret.pop(other._own_index)
-        return ret
 
     def __isub__(self, other):
         """removes the child."""
@@ -204,10 +193,6 @@ class DOMElement(REPRFinder):
     @property
     def is_root(self):
         return self.root == self
-
-    @property
-    def root(self):
-        return self.parent.root if self.parent else self
 
     @property
     def _own_index(self):
@@ -327,32 +312,6 @@ class DOMElement(REPRFinder):
         for thing in filter(lambda x: not issubclass(x.__class__, DOMElement), self.childs):
             yield thing
 
-    def data(self, key=None, **kwargs):
-        """Adds or retrieve extra data to this element, this data will not be rendered.
-        Every tag have a _data attribute (dict), if key is given _data[key] is returned.
-        Kwargs are used to udpate this Tag's _data."""
-        self._data.update(kwargs)
-        if key:
-            return self._data[key]
-        if not kwargs:
-            return self._data
-        return self
-
-    def inject(self, contents=None, **kwargs):
-        """
-        Adds content data in this element. This will be used in the rendering of this element's childs.
-        Multiple injections on the same key will override the content (dict.update behavior).
-        """
-        if contents and not isinstance(contents, dict):
-            raise WrongContentError(self, contents, 'contents should be a dict')
-        self._stable = False
-        if not contents:
-            contents = {}
-        if kwargs:
-            contents.update(kwargs)
-        self.content_data.update(contents)
-        return self
-
     def clone(self):
         """Returns a deepcopy of this element."""
         return copy(self)
@@ -394,16 +353,6 @@ class DOMElement(REPRFinder):
     def append_to(self, father):
         """Adds this tag to a parent, after the current existing childs."""
         father.append(self)
-        return self
-
-    def wrap(self, other):
-        """Wraps this element inside another empty tag."""
-        if other.childs:
-            raise TagError(self, 'Wrapping in a non empty Tag is forbidden.')
-        if self.parent:
-            self.before(other)
-            self.parent.pop(self._own_index)
-        other.append(self)
         return self
 
     def wrap_many(self, *args, strict=False):
@@ -456,12 +405,6 @@ class DOMElement(REPRFinder):
         self(other)
         return self
 
-    def replace_with(self, other):
-        """Replace this element with the given DOMElement."""
-        self.after(other)
-        self.parent.pop(self._own_index)
-        return other
-
     def remove(self):
         """Detach this element from his father."""
         if self._own_index is not None and self.parent:
@@ -482,13 +425,6 @@ class DOMElement(REPRFinder):
     def move_childs(self, new_father, idx_from=None, idx_to=None):
         removed = self._detach_childs(idx_from=idx_from, idx_to=idx_to)
         new_father(removed)
-        return self
-
-    def move(self, new_father, idx=None, prepend=None, name=None):
-        """Moves this element from his father to the given one."""
-        self.parent.pop(self._own_index)
-        new_father._insert(DOMGroup(name, self), idx=idx, prepend=prepend)
-        new_father._stable = False
         return self
 
     def pop(self, arg=None):
