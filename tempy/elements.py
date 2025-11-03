@@ -45,9 +45,6 @@ class TagAttrs(dict):
         super().__init__(**kwargs)
         for boolean_key in args:
             super().__setitem__(boolean_key, bool)
-        for key in self._SET_VALUES_ATTRS:
-            if key not in self:
-                super().__setitem__(key, set())
         for key in self._MAPPING_ATTRS:
             if key not in self:
                 super().__setitem__(key, {})
