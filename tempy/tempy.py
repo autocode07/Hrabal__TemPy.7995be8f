@@ -114,6 +114,7 @@ class DOMElement(REPRFinder):
         return self.childs[i]
 
     def __iter__(self):
+        """TODO: Implement this function"""
         return iter(self.childs)
 
     def __next__(self):
