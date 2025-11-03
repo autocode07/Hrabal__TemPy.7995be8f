@@ -589,10 +589,7 @@ class DOMElement(REPRFinder):
             node = stack.pop()
             yield node
             if hasattr(node, 'childs'):
-                if reverse:
-                    stack.extend(node.childs)
-                else:
-                    stack.extend(node.childs[::-1])
+                pass
 
     def dfs_inorder(self, reverse=False):
         """Generator that returns each element of the tree in Inorder order.
